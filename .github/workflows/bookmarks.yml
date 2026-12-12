@@ -1,0 +1,31 @@
+name: Sync Bookmarks
+
+on:
+  schedule:
+    - cron: "19 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: true
+
+      - name: Configure git
+        run: |
+          git config user.name "${{ secrets.GIT_NAME || 'solihelen' }}"
+          git config user.email "${{ secrets.GIT_EMAIL || '366877063+solihelen@users.noreply.github.com' }}"
+
+      - name: Sync bookmarks
+        run: bash scripts/sync.sh
+
+      - name: Push
+        run: |
+          git pull --rebase origin HEAD || true
+          git push
